@@ -1,0 +1,68 @@
+{
+ "chemotherapy": {
+  "n": 1980,
+  "positive_rate": 0.208,
+  "majority_baseline_acc": 0.792,
+  "models": {
+   "logreg": {
+    "auc": 0.92,
+    "acc@0.5": 0.883,
+    "threshold": 0.21,
+    "acc@thr": 0.852,
+    "bal_acc@thr": 0.853,
+    "f1@thr": 0.706
+   },
+   "rf": {
+    "auc": 0.93,
+    "acc@0.5": 0.898,
+    "threshold": 0.19,
+    "acc@thr": 0.833,
+    "bal_acc@thr": 0.855,
+    "f1@thr": 0.69
+   },
+   "hgb": {
+    "auc": 0.94,
+    "acc@0.5": 0.904,
+    "threshold": 0.21,
+    "acc@thr": 0.879,
+    "bal_acc@thr": 0.872,
+    "f1@thr": 0.747
+   }
+  },
+  "selected": "hgb",
+  "threshold": 0.21
+ },
+ "hormone_therapy": {
+  "n": 1980,
+  "positive_rate": 0.614,
+  "majority_baseline_acc": 0.614,
+  "models": {
+   "logreg": {
+    "auc": 0.802,
+    "acc@0.5": 0.738,
+    "threshold": 0.68,
+    "acc@thr": 0.725,
+    "bal_acc@thr": 0.735,
+    "f1@thr": 0.755
+   },
+   "rf": {
+    "auc": 0.84,
+    "acc@0.5": 0.758,
+    "threshold": 0.63,
+    "acc@thr": 0.742,
+    "bal_acc@thr": 0.76,
+    "f1@thr": 0.765
+   },
+   "hgb": {
+    "auc": 0.843,
+    "acc@0.5": 0.765,
+    "threshold": 0.63,
+    "acc@thr": 0.744,
+    "bal_acc@thr": 0.763,
+    "f1@thr": 0.766
+   }
+  },
+  "selected": "hgb",
+  "threshold": 0.63
+ }
+}

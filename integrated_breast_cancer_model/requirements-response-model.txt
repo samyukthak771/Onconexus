@@ -1,0 +1,6 @@
+# Optional compatibility environment for the serialized response model
+# Original supplied model requirements specify scikit-learn 1.10.0
+scikit-learn==1.10.0
+numpy
+pandas
+joblib

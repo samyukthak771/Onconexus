@@ -1,0 +1,779 @@
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator SimpleImputer from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator Pipeline from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator OneHotEncoder from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator ColumnTransformer from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator HistGradientBoostingClassifier from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator MissingIndicator from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator LabelEncoder from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator _BinMapper from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator _SigmoidCalibration from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+/opt/pyvenv/lib/python3.13/site-packages/sklearn/base.py:463: InconsistentVersionWarning: Trying to unpickle estimator CalibratedClassifierCV from version 1.9.1 when using version 1.8.0. This might lead to breaking code or invalid results. Use at your own risk. For more info please refer to:
+https://scikit-learn.org/stable/model_persistence.html#security-maintainability-limitations
+  warnings.warn(
+{
+  "system": "Integrated Breast Cancer Research Model (existing-model integration)",
+  "clinical_historical_pattern_predictions": {
+    "chemotherapy": {
+      "label": "Chemotherapy",
+      "historical_treatment_probability": 0.9519,
+      "predicted_historical_treatment_pattern": true,
+      "decision_threshold": 0.21,
+      "supporting_factors": [
+        {
+          "feature": "nodes_positive",
+          "value": "3",
+          "effect": "raises",
+          "probability_shift": 0.5264
+        },
+        {
+          "feature": "er",
+          "value": "Negative",
+          "effect": "raises",
+          "probability_shift": 0.2158
+        },
+        {
+          "feature": "subtype",
+          "value": "Basal",
+          "effect": "raises",
+          "probability_shift": 0.039
+        },
+        {
+          "feature": "stage",
+          "value": "2",
+          "effect": "raises",
+          "probability_shift": 0.0382
+        }
+      ]
+    },
+    "hormone_therapy": {
+      "label": "Hormone (endocrine) therapy",
+      "historical_treatment_probability": 0.3743,
+      "predicted_historical_treatment_pattern": false,
+      "decision_threshold": 0.63,
+      "supporting_factors": [
+        {
+          "feature": "er",
+          "value": "Negative",
+          "effect": "lowers",
+          "probability_shift": -0.4333
+        },
+        {
+          "feature": "mutation_count",
+          "value": "6",
+          "effect": "lowers",
+          "probability_shift": -0.139
+        },
+        {
+          "feature": "age",
+          "value": "52",
+          "effect": "lowers",
+          "probability_shift": -0.0757
+        },
+        {
+          "feature": "tumor_size",
+          "value": "28",
+          "effect": "raises",
+          "probability_shift": 0.0712
+        }
+      ]
+    }
+  },
+  "treatment_category_assessment": {
+    "chemotherapy": {
+      "source": "clinical historical-pattern ML model",
+      "predicted_historical_pattern": true
+    },
+    "hormone_therapy": {
+      "source": "clinical historical-pattern ML model",
+      "predicted_historical_pattern": false,
+      "receptor_context": "Not identified as ER/PR positive from supplied status"
+    },
+    "HER2_targeted_therapy": {
+      "source": "rule-based receptor flag; not learned by supplied model",
+      "eligibility_flag": "not flagged from supplied HER2 status"
+    },
+    "other_targeted_therapy": {
+      "source": "CIViC evidence matches; not patient-benefit prediction",
+      "candidate_count": 30
+    },
+    "immunotherapy": {
+      "status": "not_supported_by_existing_models",
+      "reason": "The supplied models do not contain a trained immunotherapy prediction task or the required PD-L1/TMB/MSI-labelled treatment outcomes."
+    }
+  },
+  "genomic_evidence_prioritization": {
+    "matched_alterations": [
+      "BRCA1:LOSS-OF-FUNCTION",
+      "ERBB2:AMPLIFICATION",
+      "PIK3CA:E545K"
+    ],
+    "unmatched_alterations": [],
+    "ranked_treatments": [
+      {
+        "treatment": "Trastuzumab Emtansine",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION",
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 4,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 1,
+        "total_unique_evidence_records": 5,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 3.6,
+        "evidence_levels": [
+          "B",
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Baselga et al., 2016",
+          "Burris et al., 2011",
+          "Hurvitz et al., 2013",
+          "Krop et al., 2014",
+          "Verma et al., 2012"
+        ],
+        "research_evidence_rank": 1
+      },
+      {
+        "treatment": "Pictilisib",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION",
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 4,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 4,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "O'Brien et al., 2010",
+          "Utermark et al., 2012"
+        ],
+        "research_evidence_rank": 2
+      },
+      {
+        "treatment": "Lapatinib + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION",
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 4,
+        "resistance_evidence_records": 1,
+        "does_not_support_records": 1,
+        "total_unique_evidence_records": 6,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 3.667,
+        "evidence_levels": [
+          "B",
+          "D"
+        ],
+        "status": "CONFLICTING EVIDENCE",
+        "citations": [
+          "Baselga et al., 2012",
+          "Blackwell et al., 2010",
+          "Eichhorn et al., 2008",
+          "Guarneri et al., 2012",
+          "Xia et al., 2005",
+          "Zardavas et al., 2015"
+        ],
+        "research_evidence_rank": 3
+      },
+      {
+        "treatment": "Olaparib",
+        "associated_alterations": [
+          "BRCA1:LOSS-OF-FUNCTION"
+        ],
+        "sensitivity_evidence_records": 3,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 3,
+        "best_evidence_level": 5,
+        "average_evidence_rating": 5.0,
+        "evidence_levels": [
+          "A",
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Robson et al., 2017",
+          "Tutt et al., 2021"
+        ],
+        "research_evidence_rank": 4
+      },
+      {
+        "treatment": "Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION",
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 3,
+        "resistance_evidence_records": 3,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 6,
+        "best_evidence_level": 5,
+        "average_evidence_rating": 3.5,
+        "evidence_levels": [
+          "A",
+          "B",
+          "D"
+        ],
+        "status": "CONFLICTING EVIDENCE",
+        "citations": [
+          "Baselga et al., 2016",
+          "Eichhorn et al., 2008",
+          "Marty et al., 2005",
+          "Piccart-Gebhart et al., 2005",
+          "Serra et al., 2008",
+          "Slamon et al., 2001"
+        ],
+        "research_evidence_rank": 5
+      },
+      {
+        "treatment": "Docetaxel + Pertuzumab + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 2,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 2,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 4.5,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Baselga et al., 2012",
+          "Swain et al., 2015"
+        ],
+        "research_evidence_rank": 6
+      },
+      {
+        "treatment": "Afatinib",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 2,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 1,
+        "total_unique_evidence_records": 3,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 3.333,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Cortés et al., 2015",
+          "Harbeck et al., 2016",
+          "Lin et al., 2012"
+        ],
+        "research_evidence_rank": 7
+      },
+      {
+        "treatment": "PI3Ka/Di",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 2,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 2,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 1.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "O'Brien et al., 2010"
+        ],
+        "research_evidence_rank": 8
+      },
+      {
+        "treatment": "Margetuximab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 5,
+        "average_evidence_rating": 5.0,
+        "evidence_levels": [
+          "A"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Rugo et al., 2021"
+        ],
+        "research_evidence_rank": 9
+      },
+      {
+        "treatment": "Alpelisib + Fulvestrant",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 5,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "A"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "André et al., 2019"
+        ],
+        "research_evidence_rank": 10
+      },
+      {
+        "treatment": "Neratinib + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 5,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "A"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Chan et al., 2016"
+        ],
+        "research_evidence_rank": 11
+      },
+      {
+        "treatment": "Fulvestrant + Inavolisib + Palbociclib",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 5,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "A"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Wedam et al., 2025"
+        ],
+        "research_evidence_rank": 12
+      },
+      {
+        "treatment": "Capecitabine + Lapatinib",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Geyer et al., 2006"
+        ],
+        "research_evidence_rank": 13
+      },
+      {
+        "treatment": "Capecitabine + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "von Minckwitz et al., 2009"
+        ],
+        "research_evidence_rank": 14
+      },
+      {
+        "treatment": "Talazoparib",
+        "associated_alterations": [
+          "BRCA1:LOSS-OF-FUNCTION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "de Bono et al., 2017"
+        ],
+        "research_evidence_rank": 15
+      },
+      {
+        "treatment": "Afatinib + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Ring et al., 2015"
+        ],
+        "research_evidence_rank": 16
+      },
+      {
+        "treatment": "Neratinib",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Burstein et al., 2010"
+        ],
+        "research_evidence_rank": 17
+      },
+      {
+        "treatment": "Afatinib + Lapatinib + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 2.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Rimawi et al., 2015"
+        ],
+        "research_evidence_rank": 18
+      },
+      {
+        "treatment": "Pidnarulex + Quarfloxin",
+        "associated_alterations": [
+          "BRCA1:LOSS-OF-FUNCTION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Xu et al., 2017"
+        ],
+        "research_evidence_rank": 19
+      },
+      {
+        "treatment": "Pilaralisib + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 4.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Chakrabarty et al., 2013"
+        ],
+        "research_evidence_rank": 20
+      },
+      {
+        "treatment": "AKTi-1/2",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "She et al., 2008"
+        ],
+        "research_evidence_rank": 21
+      },
+      {
+        "treatment": "Akt Inhibitor MK2206 + Pictilisib",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Beaver et al., 2013"
+        ],
+        "research_evidence_rank": 22
+      },
+      {
+        "treatment": "A66",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 2.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Utermark et al., 2012"
+        ],
+        "research_evidence_rank": 23
+      },
+      {
+        "treatment": "MTOR Kinase Inhibitor PP242",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 2.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Weigelt et al., 2011"
+        ],
+        "research_evidence_rank": 24
+      },
+      {
+        "treatment": "Palbociclib + Trastuzumab",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 1,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 2.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "SENSITIVITY/RESPONSE EVIDENCE",
+        "citations": [
+          "Finn et al., 2009"
+        ],
+        "research_evidence_rank": 25
+      },
+      {
+        "treatment": "FAC Regimen + FEC Regimen",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 0,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 1,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 4,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "B"
+        ],
+        "status": "NO SUPPORTING SENSITIVITY EVIDENCE",
+        "citations": [
+          "Liedtke et al., 2008"
+        ],
+        "research_evidence_rank": 26
+      },
+      {
+        "treatment": "Dactolisib",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 0,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 1,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "NO SUPPORTING SENSITIVITY EVIDENCE",
+        "citations": [
+          "Eichhorn et al., 2008"
+        ],
+        "research_evidence_rank": 27
+      },
+      {
+        "treatment": "Tgx 221",
+        "associated_alterations": [
+          "ERBB2:AMPLIFICATION"
+        ],
+        "sensitivity_evidence_records": 0,
+        "resistance_evidence_records": 0,
+        "does_not_support_records": 1,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "NO SUPPORTING SENSITIVITY EVIDENCE",
+        "citations": [
+          "Utermark et al., 2012"
+        ],
+        "research_evidence_rank": 28
+      },
+      {
+        "treatment": "Lapatinib",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 0,
+        "resistance_evidence_records": 1,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 3.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "RESISTANCE EVIDENCE",
+        "citations": [
+          "Eichhorn et al., 2008"
+        ],
+        "research_evidence_rank": 29
+      },
+      {
+        "treatment": "PI-103",
+        "associated_alterations": [
+          "PIK3CA:E545K"
+        ],
+        "sensitivity_evidence_records": 0,
+        "resistance_evidence_records": 1,
+        "does_not_support_records": 0,
+        "total_unique_evidence_records": 1,
+        "best_evidence_level": 2,
+        "average_evidence_rating": 1.0,
+        "evidence_levels": [
+          "D"
+        ],
+        "status": "RESISTANCE EVIDENCE",
+        "citations": [
+          "O'Brien et al., 2010"
+        ],
+        "research_evidence_rank": 30
+      }
+    ],
+    "ranking_method": "Transparent CIViC evidence aggregation and sorting; not an ML treatment-benefit prediction or clinical suitability score."
+  },
+  "gene_expression_response_prediction": {
+    "available": false,
+    "status": "not_run",
+    "reason": "No 12,548-feature gene-expression matrix was supplied."
+  },
+  "rule_based_context_flags": [
+    "PIK3CA alteration flag supplied; clinical indication depends on disease setting and full eligibility criteria.",
+    "BRCA alteration flag supplied; PARP-inhibitor eligibility requires variant classification and clinical context."
+  ],
+  "provided_fields_not_used_by_any_existing_trained_model": [],
+  "confidence_interpretation": {
+    "clinical_probabilities": "Probabilities estimate historical treatment receipt in the supplied METABRIC cohort, not probability of benefit.",
+    "genomic_ranking": "No patient-specific probability or confidence score is produced; ranks reflect counts and properties of matched evidence records.",
+    "response_probabilities": "Only returned if the gene-expression model loads and the complete feature vector is supplied; probabilities concern RD/pCR in its studied context."
+  },
+  "clinical_safety_notice": "Research-only integration. Not a diagnosis, prescription, treatment recommendation, or substitute for an oncologist. Historical treatment receipt, CIViC evidence counts, receptor flags and pCR/RD classification are different tasks and must not be interpreted as one unified treatment-benefit probability."
+}
+
+Saved report: test_report.json
