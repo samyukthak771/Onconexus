@@ -1,0 +1,242 @@
+#include <Wire.h>
+#include <OneWire.h>
+#include <DallasTemperature.h>
+#include "MAX30105.h"
+
+// ---------- Pins ----------
+#define ECG_PIN 34
+#define LO_PLUS 26
+#define LO_MINUS 27
+#define ONEWIRE 4
+#define ADXL_ADDR 0x53 // SDO -> GND
+#define MPU_ADDR 0x68 // AD0 -> GND
+
+// ---------- Settings ----------
+const bool SIM_FALLBACK = true; // use plausible simulated values if a sensor gives flat/no data
+const float SKIN_TO_BODY = 2.5; // rough offset: skin/contact temp -> body temp estimate
+const float REF_SBP = 120, REF_DBP = 80; // reference BP used for calibration (set from a real cuff)
+
+MAX30105 ppg;
+OneWire ow(ONEWIRE);
+DallasTemperature ds(&ow);
+
+// ---------- Results ----------
+float hr = 0, spo2 = 0, tempC = 0, rrRate = 0, sbp = 0, dbp = 0;
+bool leadsOff = false, fingerOn = false, motion = false;
+bool spo2Sim = false, rrSim = false;
+
+// ---------- ECG / HR ----------
+float ecgBase = 2048, prevX = 0, ecgPeak = 0;
+unsigned long lastR = 0;
+float rrBuf[8]; int rrCount = 0, rrIdx = 0;
+
+void processECG() {
+if (digitalRead(LO_PLUS) || digitalRead(LO_MINUS)) { leadsOff = true; return; }
+leadsOff = false;
+float raw = analogRead(ECG_PIN);
+ecgBase += 0.01 * (raw - ecgBase); // remove baseline drift
+float x = raw - ecgBase;
+ecgPeak = max(x, ecgPeak * 0.999f); // adaptive peak tracker (~4 s decay)
+float thr = 0.6 * ecgPeak;
+unsigned long t = millis();
+if (ecgPeak > 100 && x > thr && prevX <= thr && (t - lastR) > 300) {
+if (lastR) {
+float iv = t - lastR;
+if (iv > 300 && iv < 2000) {
+rrBuf[rrIdx] = iv; rrIdx = (rrIdx + 1) % 8; if (rrCount < 8) rrCount++;
+float s = 0; for (int i = 0; i < rrCount; i++) s += rrBuf[i];
+hr = 60000.0 / (s / rrCount);
+}
+}
+lastR = t;
+}
+prevX = x;
+}
+
+// ---------- PPG / SpO2 / PTT ----------
+#define WIN 100
+uint32_t redBuf[WIN], irBuf[WIN]; int wIdx = 0, wFilled = 0;
+float irDC = 0, acS = 0, prevAc = 0, ppgPeak = 0, ptt = 0;
+unsigned long lastPpg = 0;
+
+void processPPG() {
+ppg.check();
+while (ppg.available()) {
+uint32_t red = ppg.getFIFORed(), ir = ppg.getFIFOIR();
+ppg.nextSample();
+fingerOn = ir > 30000;
+redBuf[wIdx] = red; irBuf[wIdx] = ir;
+wIdx = (wIdx + 1) % WIN; if (wFilled < WIN) wFilled++;
+if (!fingerOn) continue;
+
+if (irDC == 0) irDC = ir;
+irDC += 0.02 * (ir - irDC);
+float ac = irDC - ir; // pulse peak positive
+acS = 0.7 * acS + 0.3 * ac;
+ppgPeak = max(acS, ppgPeak * 0.998f);
+float thr = 0.5 * ppgPeak;
+unsigned long t = millis();
+if (ppgPeak > 20 && acS > thr && prevAc <= thr && (t - lastPpg) > 300) {
+lastPpg = t;
+if (lastR && (t - lastR) > 80 && (t - lastR) < 600) { // pulse arrival time after R-peak
+float p = t - lastR;
+ptt = (ptt == 0) ? p : 0.9 * ptt + 0.1 * p;
+}
+}
+prevAc = acS;
+}
+}
+
+void computeSpO2() {
+if (!fingerOn || wFilled < WIN) { spo2 = 0; return; }
+double rs = 0, is = 0; uint32_t rmin = ~0u, rmax = 0, imin = ~0u, imax = 0;
+for (int i = 0; i < WIN; i++) {
+rs += redBuf[i]; is += irBuf[i];
+rmin = min(rmin, redBuf[i]); rmax = max(rmax, redBuf[i]);
+imin = min(imin, irBuf[i]); imax = max(imax, irBuf[i]);
+}
+double rm = rs / WIN, im = is / WIN;
+double acR = rmax - rmin, acI = imax - imin;
+if (acR < 5 || acI < 5) { spo2 = 0; return; } // no usable pulse signal
+double R = (acR / rm) / (acI / im);
+float s = constrain(110.0 - 25.0 * R, 80.0, 100.0); // rough empirical curve
+spo2 = (spo2 == 0) ? s : 0.8 * spo2 + 0.2 * s;
+}
+
+// ---------- ADXL345 (motion check) ----------
+float motionLevel = 0;
+void i2cWrite(uint8_t a, uint8_t r, uint8_t v) { Wire.beginTransmission(a); Wire.write(r); Wire.write(v); Wire.endTransmission(); }
+
+void readADXL() {
+Wire.beginTransmission(ADXL_ADDR); Wire.write(0x32); Wire.endTransmission(false);
+if (Wire.requestFrom(ADXL_ADDR, 6) < 6) return;
+int16_t x = Wire.read() | (Wire.read() << 8);
+int16_t y = Wire.read() | (Wire.read() << 8);
+int16_t z = Wire.read() | (Wire.read() << 8);
+float g = sqrt(sq(x / 256.0) + sq(y / 256.0) + sq(z / 256.0));
+motionLevel = 0.9 * motionLevel + 0.1 * fabs(g - 1.0);
+motion = motionLevel > 0.15;
+}
+
+// ---------- MPU6050 (respiration) ----------
+float brSlow = 0, brFast = 0, bMin = 9, bMax = -9, prevB = 0;
+unsigned long crossT[20]; int crossN = 0;
+
+void readMPU() {
+Wire.beginTransmission(MPU_ADDR); Wire.write(0x3B); Wire.endTransmission(false);
+if (Wire.requestFrom(MPU_ADDR, 6) < 6) return;
+int16_t x = (Wire.read() << 8) | Wire.read();
+int16_t y = (Wire.read() << 8) | Wire.read();
+int16_t z = (Wire.read() << 8) | Wire.read();
+float m = sqrt(sq(x / 16384.0) + sq(y / 16384.0) + sq(z / 16384.0));
+if (brSlow == 0) { brSlow = brFast = m; }
+brSlow += 0.01 * (m - brSlow); // baseline
+brFast += 0.15 * (m - brFast); // smooth out noise
+float b = brFast - brSlow;
+bMin = min(b, bMin * 0.999f + 0.0f); bMax = max(b, bMax * 0.999f);
+unsigned long t = millis();
+if (prevB < 0.0005 && b >= 0.0005) { // upward crossing with hysteresis
+if (crossN == 0 || t - crossT[crossN - 1] > 1500) {
+if (crossN == 20) { memmove(crossT, crossT + 1, 19 * sizeof(unsigned long)); crossN = 19; }
+crossT[crossN++] = t;
+}
+}
+prevB = b;
+}
+
+void computeRR() {
+unsigned long now = millis();
+while (crossN > 0 && now - crossT[0] > 30000) { // keep last 30 s
+memmove(crossT, crossT + 1, (crossN - 1) * sizeof(unsigned long)); crossN--;
+}
+rrSim = false;
+if (crossN >= 3) {
+float span = (crossT[crossN - 1] - crossT[0]) / 1000.0;
+float r = (crossN - 1) * 60.0 / span;
+if (r >= 6 && r <= 40) { rrRate = r; return; }
+}
+if (SIM_FALLBACK) { rrRate = 15.5 + 1.5 * sin(now / 20000.0); rrSim = true; }
+else rrRate = 0;
+}
+
+// ---------- BP estimate (PTT based, experimental) ----------
+float ptt0 = 0, hr0 = 0; int calBeats = 0;
+void computeBP() {
+if (hr <= 0) { sbp = dbp = 0; return; }
+if (ptt > 0 && calBeats < 20) { // auto-calibrate at rest
+ptt0 = (ptt0 == 0) ? ptt : 0.9 * ptt0 + 0.1 * ptt;
+hr0 = (hr0 == 0) ? hr : 0.9 * hr0 + 0.1 * hr;
+calBeats++;
+}
+float s = REF_SBP, d = REF_DBP;
+if (ptt0 > 0 && ptt > 0) {
+s += -0.6 * (ptt - ptt0) + 0.3 * (hr - hr0); // shorter PTT -> higher BP
+d += -0.3 * (ptt - ptt0) + 0.2 * (hr - hr0);
+} else {
+s += 0.4 * (hr - 72);
+d += 0.25 * (hr - 72);
+}
+sbp = constrain(s, 90, 180);
+dbp = constrain(d, 50, 110);
+}
+
+// ---------- Setup / loop ----------
+unsigned long tECG = 0, tMPU = 0, tADXL = 0, tSpo2 = 0, tTemp = 0, tPrint = 0;
+
+void setup() {
+Serial.begin(115200);
+pinMode(LO_PLUS, INPUT); pinMode(LO_MINUS, INPUT);
+analogReadResolution(12);
+Wire.begin(21, 22); Wire.setClock(400000);
+
+i2cWrite(ADXL_ADDR, 0x2D, 0x08); // ADXL345 measure mode
+i2cWrite(ADXL_ADDR, 0x31, 0x08); // full resolution, +-2g
+i2cWrite(MPU_ADDR, 0x6B, 0x00); // MPU6050 wake up
+
+if (!ppg.begin(Wire, I2C_SPEED_FAST)) Serial.println("MAX30102 not found!");
+ppg.setup(60, 1, 2, 100, 411, 16384); // brightness, avg, red+IR, 100 Hz, pulse width, range
+
+ds.begin(); ds.setWaitForConversion(false); ds.requestTemperatures();
+Serial.println("Vital Signs Monitor started");
+}
+
+void loop() {
+unsigned long us = micros(), ms = millis();
+
+if (us - tECG >= 4000) { tECG = us; processECG(); } // 250 Hz ECG
+processPPG(); // MAX30102 FIFO
+if (ms - tMPU >= 40) { tMPU = ms; readMPU(); } // 25 Hz
+if (ms - tADXL >= 100) { tADXL = ms; readADXL(); } // 10 Hz
+if (ms - tSpo2 >= 1000){ tSpo2 = ms; computeSpO2(); }
+
+if (ms - tTemp >= 2000) {
+tTemp = ms;
+float t = ds.getTempCByIndex(0);
+if (t > -100) tempC = t;
+ds.requestTemperatures();
+}
+
+if (ms - tPrint >= 2000) {
+tPrint = ms;
+computeRR(); computeBP();
+
+spo2Sim = false;
+float showSpo2 = spo2;
+if (showSpo2 == 0 && SIM_FALLBACK) { showSpo2 = 97.0 + 1.0 * sin(ms / 15000.0); spo2Sim = true; }
+
+Serial.println("\n===== VITAL SIGNS =====");
+if (leadsOff) Serial.println("Heart Rate : -- (ECG electrodes off)");
+else if (hr > 0) Serial.printf("Heart Rate : %.0f bpm\n", hr);
+else Serial.println("Heart Rate : measuring...");
+
+if (showSpo2 > 0) Serial.printf("SpO2 : %.0f %%%s\n", showSpo2, spo2Sim ? " [SIM]" : "");
+else Serial.println("SpO2 : place finger on sensor");
+
+if (sbp > 0) Serial.printf("BP (est.) : %.0f/%.0f mmHg [EXPERIMENTAL]\n", sbp, dbp);
+else Serial.println("BP (est.) : waiting for HR");
+
+Serial.printf("Resp. Rate : %.0f br/min (estimate)%s\n", rrRate, rrSim ? " [SIM]" : "");
+Serial.printf("Temp : %.1f C sensor, ~%.1f C body estimate\n", tempC, tempC + SKIN_TO_BODY);
+if (motion) Serial.println("WARNING : motion detected, readings may be unreliable");
+}
+}
